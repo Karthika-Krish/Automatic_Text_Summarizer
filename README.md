@@ -48,10 +48,10 @@ The main objective of this project is to:
 
 # 5. Project Structure
 automatic-text-summarizer/
-├── app.py # Flask backend server
-├── main.py # NLP summarization logic
-├── index.html # Frontend interface
-├── README.md # Project documentation
+├── app.py 
+├── main.py
+├── index.html 
+├── README.md 
 
 
 ## 6. How the System Works (Flow)

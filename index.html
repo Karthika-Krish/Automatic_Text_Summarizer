@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Text Summarizer | AI-Powered NLP</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6c63ff;
+            --primary-light: #8a84ff;
+            --secondary: #ff6584;
+            --dark: #2a2a3c;
+            --light: #f8f9fa;
+            --gray: #e0e0e0;
+            --success: #4caf50;
+            --warning: #ff9800;
+            --error: #f44336;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: var(--dark);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            animation: fadeIn 0.8s ease-out;
+            margin-top: 2rem;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            background: linear-gradient(to right, var(--primary), var(--primary-light));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+            animation: pulse 8s infinite linear;
+        }
+
+        @keyframes pulse {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            font-weight: 300;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+
+        .content {
+            display: flex;
+            flex-wrap: wrap;
+            padding: 2rem;
+            gap: 2rem;
+        }
+
+        .input-section, .output-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .section-title i {
+            font-size: 1.8rem;
+        }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+
+        textarea {
+            width: 100%;
+            height: 250px;
+            padding: 1.5rem;
+            border: 2px solid var(--gray);
+            border-radius: 12px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            resize: vertical;
+            transition: var(--transition);
+            background: white;
+        }
+
+        textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .slider-container {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .slider-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--gray);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+            transition: var(--transition);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: var(--primary-light);
+        }
+
+        .btn {
+            padding: 0.8rem 1.8rem;
+            border: none;
+            border-radius: 50px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-light);
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: var(--gray);
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(108, 99, 255, 0.1);
+            transform: translateY(-3px);
+        }
+
+        .output-container {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            min-height: 250px;
+            transition: var(--transition);
+            border: 2px dashed var(--gray);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .output-container.has-content {
+            border: 2px solid var(--success);
+        }
+
+        .output-text {
+            line-height: 1.6;
+            color: var(--dark);
+            position: relative;
+            z-index: 2;
+        }
+
+        .placeholder {
+            color: #aaa;
+            text-align: center;
+            padding: 2rem;
+            font-style: italic;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1.5rem;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 1rem;
+            flex: 1;
+            min-width: 120px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: var(--transition);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(108, 99, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--primary);
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .bounce {
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: translateY(0); }
+            40% { transform: translateY(-10px); }
+            60% { transform: translateY(-5px); }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 2rem;
+            color: white;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .highlight {
+            background: linear-gradient(120deg, rgba(108, 99, 255, 0.2) 0%, rgba(108, 99, 255, 0) 100%);
+            padding: 0.2rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        /* Floating bubbles animation */
+        .bubbles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.1);
+            animation: float linear infinite;
+        }
+
+        @keyframes float {
+            to {
+                transform: translateY(-100vh) rotate(360deg);
+            }
+        }
+
+        /* Sparkle animation */
+        .sparkle {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            background: white;
+            border-radius: 50%;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        @keyframes sparkle {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1) rotate(90deg);
+                opacity: 0;
+            }
+        }
+
+        /* Text reveal animation */
+        .text-reveal {
+            overflow: hidden;
+            position: relative;
+        }
+
+        .text-reveal::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary);
+            animation: textReveal 1.5s ease-in-out forwards;
+        }
+
+        @keyframes textReveal {
+            0% {
+                width: 100%;
+            }
+            100% {
+                width: 0%;
+            }
+        }
+
+        /* Glow animation for buttons */
+        .glow {
+            position: relative;
+        }
+
+        .glow::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            border-radius: 50px;
+            background: var(--primary);
+            z-index: -1;
+            filter: blur(15px);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .glow:hover::before {
+            opacity: 0.6;
+        }
+
+        /* Typewriter effect */
+        .typewriter {
+            overflow: hidden;
+            border-right: 2px solid var(--primary);
+            white-space: nowrap;
+            animation: typing 3.5s steps(40, end), blink-caret 0.75s step-end infinite;
+        }
+
+        @keyframes typing {
+            from { width: 0 }
+            to { width: 100% }
+        }
+
+        @keyframes blink-caret {
+            from, to { border-color: transparent }
+            50% { border-color: var(--primary) }
+        }
+
+        /* Floating action button animation */
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @keyframes floating {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* Success animation */
+        .success-checkmark {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto;
+        }
+        
+        .check-icon {
+            width: 80px;
+            height: 80px;
+            position: relative;
+            border-radius: 50%;
+            box-sizing: content-box;
+            border: 4px solid var(--success);
+        }
+        
+        .check-icon::before {
+            top: 3px;
+            left: -2px;
+            width: 30px;
+            transform-origin: 100% 50%;
+            border-radius: 100px 0 0 100px;
+        }
+        
+        .check-icon::after {
+            top: 0;
+            left: 30px;
+            width: 60px;
+            transform-origin: 0 50%;
+            border-radius: 0 100px 100px 0;
+            animation: rotate-circle 4.25s ease-in;
+        }
+        
+        .check-icon::before, .check-icon::after {
+            content: '';
+            height: 100px;
+            position: absolute;
+            background: white;
+            transform: rotate(-45deg);
+        }
+        
+        .icon-line {
+            height: 5px;
+            background-color: var(--success);
+            display: block;
+            border-radius: 2px;
+            position: absolute;
+            z-index: 10;
+        }
+        
+        .icon-line.line-tip {
+            top: 46px;
+            left: 14px;
+            width: 25px;
+            transform: rotate(45deg);
+            animation: icon-line-tip 0.75s;
+        }
+        
+        .icon-line.line-long {
+            top: 38px;
+            right: 8px;
+            width: 47px;
+            transform: rotate(-45deg);
+            animation: icon-line-long 0.75s;
+        }
+        
+        @keyframes rotate-circle {
+            0% {
+                transform: rotate(-45deg);
+            }
+            5% {
+                transform: rotate(-45deg);
+            }
+            12% {
+                transform: rotate(-405deg);
+            }
+            100% {
+                transform: rotate(-405deg);
+            }
+        }
+        
+        @keyframes icon-line-tip {
+            0% {
+                width: 0;
+                left: 1px;
+                top: 19px;
+            }
+            54% {
+                width: 0;
+                left: 1px;
+                top: 19px;
+            }
+            70% {
+                width: 50px;
+                left: -8px;
+                top: 37px;
+            }
+            84% {
+                width: 17px;
+                left: 21px;
+                top: 48px;
+            }
+            100% {
+                width: 25px;
+                left: 14px;
+                top: 45px;
+            }
+        }
+        
+        @keyframes icon-line-long {
+            0% {
+                width: 0;
+                right: 46px;
+                top: 54px;
+            }
+            65% {
+                width: 0;
+                right: 46px;
+                top: 54px;
+            }
+            84% {
+                width: 55px;
+                right: 0px;
+                top: 35px;
+            }
+            100% {
+                width: 47px;
+                right: 8px;
+                top: 38px;
+            }
+        }
+
+        /* Toast notification */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            border-radius: 8px;
+            color: white;
+            font-weight: 500;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            transform: translateX(150%);
+            transition: transform 0.3s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        .toast.success {
+            background: var(--success);
+        }
+
+        .toast.error {
+            background: var(--error);
+        }
+
+        .toast.warning {
+            background: var(--warning);
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                flex-direction: column;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Floating bubbles -->
+    <div class="bubbles" id="bubbles"></div>
+    
+    <!-- Toast notification -->
+    <div class="toast" id="toast"></div>
+    
+    <div class="container">
+        <header>
+            <h1 class="typewriter">Text Summarization <span class="bounce">AI</span></h1>
+            <p class="subtitle">Extractive summarization using NLP and cosine similarity</p>
+        </header>
+        
+        <div class="content">
+            <div class="input-section">
+                <h2 class="section-title"><i class="fas fa-keyboard"></i> Input Text</h2>
+                <div class="input-container">
+                    <textarea id="input-text" placeholder="Enter or paste your text here...">Artificial intelligence (AI) is intelligence demonstrated by machines, as opposed to the natural intelligence displayed by humans and animals. Leading AI textbooks define the field as the study of intelligent agents—any system that perceives its environment and takes actions that maximize its chance of achieving its goals. Some popular accounts use the term "artificial intelligence" to describe machines that mimic cognitive functions that humans associate with the human mind, such as learning and problem solving. As machines become increasingly capable, tasks considered to require "intelligence" are often removed from the definition of AI, a phenomenon known as the AI effect.</textarea>
+                </div>
+                
+                <div class="controls">
+                    <div class="slider-container">
+                        <div class="slider-label">
+                            <span>Summary Length</span>
+                            <span id="slider-value">3 sentences</span>
+                        </div>
+                        <input type="range" min="1" max="10" value="3" class="slider" id="sentence-slider">
+                    </div>
+                    
+                    <button class="btn btn-primary glow floating" id="summarize-btn">
+                        <i class="fas fa-magic"></i> Generate Summary
+                    </button>
+                    
+                    <button class="btn btn-secondary" id="clear-btn">
+                        <i class="fas fa-broom"></i> Clear
+                    </button>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="word-count">0</div>
+                        <div class="stat-label">Words</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="sentence-count">0</div>
+                        <div class="stat-label">Sentences</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="reading-time">0</div>
+                        <div class="stat-label">Reading Time</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="output-section">
+                <h2 class="section-title"><i class="fas fa-file-alt"></i> Summary</h2>
+                <div class="output-container" id="output-container">
+                    <div class="placeholder">
+                        <i class="fas fa-robot fa-3x" style="color: #e0e0e0; margin-bottom: 1rem;"></i>
+                        <p>Your AI-generated summary will appear here</p>
+                    </div>
+                    <div class="output-text" id="output-text"></div>
+                </div>
+                
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Analyzing text and generating summary...</p>
+                </div>
+                
+                <div class="stats">
+                    <div class="stat-card">
+                        <div class="stat-value" id="summary-word-count">0</div>
+                        <div class="stat-label">Summary Words</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="summary-sentence-count">0</div>
+                        <div class="stat-label">Summary Sentences</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="reduction">0%</div>
+                        <div class="stat-label">Reduction</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Automatic Text Summarization using NLP & Cosine Similarity</p>
+    </footer>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:5000'; // Change this if deployed elsewhere
+        
+        // DOM Elements
+        const inputText = document.getElementById('input-text');
+        const outputText = document.getElementById('output-text');
+        const outputContainer = document.getElementById('output-container');
+        const summarizeBtn = document.getElementById('summarize-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const sentenceSlider = document.getElementById('sentence-slider');
+        const sliderValue = document.getElementById('slider-value');
+        const loading = document.getElementById('loading');
+        const toast = document.getElementById('toast');
+        
+        // Stats elements
+        const wordCount = document.getElementById('word-count');
+        const sentenceCount = document.getElementById('sentence-count');
+        const readingTime = document.getElementById('reading-time');
+        const summaryWordCount = document.getElementById('summary-word-count');
+        const summarySentenceCount = document.getElementById('summary-sentence-count');
+        const reduction = document.getElementById('reduction');
+        
+        // Initialize stats
+        updateStats();
+        
+        // Create floating bubbles
+        createBubbles();
+        
+        // Event Listeners
+        inputText.addEventListener('input', updateStats);
+        sentenceSlider.addEventListener('input', updateSliderValue);
+        summarizeBtn.addEventListener('click', generateSummary);
+        clearBtn.addEventListener('click', clearAll);
+        
+        // Add sparkle effect on button hover
+        summarizeBtn.addEventListener('mouseenter', createSparkles);
+        
+        // Functions
+        function createBubbles() {
+            const bubblesContainer = document.getElementById('bubbles');
+            const bubbleCount = 20;
+            
+            for (let i = 0; i < bubbleCount; i++) {
+                const bubble = document.createElement('div');
+                bubble.classList.add('bubble');
+                
+                // Random size between 20px and 100px
+                const size = Math.random() * 80 + 20;
+                bubble.style.width = `${size}px`;
+                bubble.style.height = `${size}px`;
+                
+                // Random position
+                bubble.style.left = `${Math.random() * 100}vw`;
+                bubble.style.bottom = `-${size}px`;
+                
+                // Random animation duration between 10s and 20s
+                const duration = Math.random() * 10 + 10;
+                bubble.style.animationDuration = `${duration}s`;
+                
+                // Random animation delay
+                bubble.style.animationDelay = `${Math.random() * 5}s`;
+                
+                bubblesContainer.appendChild(bubble);
+            }
+        }
+        
+        function createSparkles() {
+            const buttonRect = summarizeBtn.getBoundingClientRect();
+            const sparkleCount = 8;
+            
+            for (let i = 0; i < sparkleCount; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.classList.add('sparkle');
+                
+                // Position sparkles around the button
+                const angle = (i / sparkleCount) * Math.PI * 2;
+                const distance = 40;
+                const x = Math.cos(angle) * distance;
+                const y = Math.sin(angle) * distance;
+                
+                sparkle.style.left = `${buttonRect.left + buttonRect.width / 2 + x}px`;
+                sparkle.style.top = `${buttonRect.top + buttonRect.height / 2 + y}px`;
+                
+                // Random size and animation duration
+                const size = Math.random() * 4 + 2;
+                sparkle.style.width = `${size}px`;
+                sparkle.style.height = `${size}px`;
+                
+                const duration = Math.random() * 0.5 + 0.5;
+                sparkle.style.animation = `sparkle ${duration}s ease-out forwards`;
+                
+                document.body.appendChild(sparkle);
+                
+                // Remove sparkle after animation completes
+                setTimeout(() => {
+                    sparkle.remove();
+                }, duration * 1000);
+            }
+        }
+        
+        function showToast(message, type = 'success') {
+            toast.textContent = message;
+            toast.className = `toast ${type} show`;
+            
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+        
+        async function checkAPIHealth() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/health`);
+                if (response.ok) {
+                    console.log('API is healthy');
+                    return true;
+                }
+            } catch (error) {
+                console.error('API health check failed:', error);
+                showToast('Backend server is not running. Please start the Flask server.', 'error');
+                return false;
+            }
+        }
+        
+        function updateStats() {
+            const text = inputText.value;
+            const words = text.trim() ? text.trim().split(/\s+/) : [];
+            const sentences = text.trim() ? text.split(/[.!?]+/) : [];
+            
+            wordCount.textContent = words.length;
+            sentenceCount.textContent = sentences.length - 1; // Subtract empty last element
+            readingTime.textContent = Math.ceil(words.length / 200) + " min";
+        }
+        
+        function updateSliderValue() {
+            const value = sentenceSlider.value;
+            sliderValue.textContent = value + (value == 1 ? " sentence" : " sentences");
+        }
+        
+        async function generateSummary() {
+            const text = inputText.value.trim();
+            if (!text) {
+                showToast("Please enter some text to summarize.", "warning");
+                return;
+            }
+            
+            // Check if API is available
+            const isHealthy = await checkAPIHealth();
+            if (!isHealthy) {
+                return;
+            }
+            
+            // Disable button and show loading
+            summarizeBtn.disabled = true;
+            summarizeBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            loading.style.display = 'block';
+            outputText.textContent = '';
+            outputContainer.classList.remove('has-content');
+            
+            // Add text reveal effect
+            outputContainer.classList.add('text-reveal');
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/summarize`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        text: text,
+                        num_sentences: parseInt(sentenceSlider.value)
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (!response.ok) {
+                    throw new Error(data.error || 'Failed to generate summary');
+                }
+                
+                // Remove text reveal effect
+                outputContainer.classList.remove('text-reveal');
+                
+                // Display the summary with typewriter effect
+                typeWriter(data.summary, outputText, 0, 30, () => {
+                    outputContainer.classList.add('has-content');
+                    loading.style.display = 'none';
+                    
+                    // Update summary stats - FIXED: Use the API response data
+                    updateSummaryStats(data);
+                    
+                    // Show success animation
+                    showSuccessAnimation();
+                    showToast('Summary generated successfully!', 'success');
+                });
+                
+            } catch (error) {
+                console.error('Error:', error);
+                loading.style.display = 'none';
+                outputContainer.classList.remove('text-reveal');
+                showToast(error.message || 'An error occurred while generating the summary', 'error');
+            } finally {
+                // Re-enable button
+                summarizeBtn.disabled = false;
+                summarizeBtn.innerHTML = '<i class="fas fa-magic"></i> Generate Summary';
+            }
+        }
+        
+        function typeWriter(text, element, index, speed, callback) {
+            if (index < text.length) {
+                element.innerHTML = text.substring(0, index + 1);
+                setTimeout(() => typeWriter(text, element, index + 1, speed, callback), speed);
+            } else if (callback) {
+                callback();
+            }
+        }
+        
+        function showSuccessAnimation() {
+            const successDiv = document.createElement('div');
+            successDiv.innerHTML = `
+                <div class="success-checkmark">
+                    <div class="check-icon">
+                        <span class="icon-line line-tip"></span>
+                        <span class="icon-line line-long"></span>
+                        <div class="icon-circle"></div>
+                        <div class="icon-fix"></div>
+                    </div>
+                </div>
+            `;
+            successDiv.style.position = 'absolute';
+            successDiv.style.top = '50%';
+            successDiv.style.left = '50%';
+            successDiv.style.transform = 'translate(-50%, -50%)';
+            successDiv.style.zIndex = '10';
+            
+            outputContainer.appendChild(successDiv);
+            
+            // Remove after animation
+            setTimeout(() => {
+                successDiv.remove();
+            }, 3000);
+        }
+        
+        // FIXED: Single updateSummaryStats function that uses API response data
+        function updateSummaryStats(data) {
+            if (data && data.stats) {
+                summaryWordCount.textContent = data.stats.summary_words;
+                summarySentenceCount.textContent = data.stats.summary_sentences;
+                reduction.textContent = data.stats.reduction_percentage + "%";
+            } else {
+                // Fallback calculation if API response is missing stats
+                const summaryText = outputText.textContent;
+                const originalWords = inputText.value.trim().split(/\s+/).length;
+                const summaryWords = summaryText.split(/\s+/).length;
+                const summarySentences = summaryText.split(/[.!?]+/).length - 1;
+                
+                summaryWordCount.textContent = summaryWords;
+                summarySentenceCount.textContent = summarySentences;
+                reduction.textContent = Math.round((1 - summaryWords / originalWords) * 100) + "%";
+            }
+        }
+        
+        function clearAll() {
+            inputText.value = '';
+            outputText.textContent = '';
+            outputContainer.classList.remove('has-content');
+            updateStats();
+            summaryWordCount.textContent = '0';
+            summarySentenceCount.textContent = '0';
+            reduction.textContent = '0%';
+            showToast('All fields cleared', 'success');
+        }
+        
+        // Initialize slider value display
+        updateSliderValue();
+        
+        // Check API health on page load
+        window.addEventListener('load', checkAPIHealth);
+    </script>
+</body>
+</html>
